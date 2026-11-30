@@ -28,7 +28,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "Sistema distribuido de autenticacion - Auth.Api",
         Version = "v1",
-        Description = "Registro, login local/Google, recuperación por correo, perfiles y administración. Contraseña: mínimo 8 caracteres, mayúscula, minúscula, número y símbolo. Tras el login, copia el JWT en Authorize para probar las operaciones protegidas."
+        Description = "Guia rapida: 1) Auth / register. 2) Auth / login. 3) Copia accessToken y pulsa Authorize. 4) Selecciona Perfiles. Admin requiere rol Administrador. Notificaciones internas requieren X-Service-Key. La coleccion y evidencias completas del deber se manejan en Postman."
     });
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
@@ -127,10 +127,13 @@ app.UseSwaggerUI(options =>
 {
     options.RoutePrefix = "swagger";
     options.DocumentTitle = "Sistema distribuido de autenticacion";
+    options.EnableFilter();
+    options.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.None);
+    options.DefaultModelsExpandDepth(0);
     options.DisplayRequestDuration();
-    options.SwaggerEndpoint("/swagger/v1/swagger.json", "Autenticacion y administracion");
-    options.SwaggerEndpoint("https://localhost:7002/swagger/v1/swagger.json", "Perfiles");
-    options.SwaggerEndpoint("https://localhost:7003/swagger/v1/swagger.json", "Notificaciones internas");
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "01 - Auth y Admin");
+    options.SwaggerEndpoint("https://localhost:7002/swagger/v1/swagger.json", "02 - Perfiles");
+    options.SwaggerEndpoint("https://localhost:7003/swagger/v1/swagger.json", "03 - Notificaciones internas");
 });
 app.UseAuthentication();
 app.UseAuthorization();
