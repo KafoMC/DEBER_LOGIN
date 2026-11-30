@@ -46,10 +46,11 @@ app.UseCors("SwaggerCentral");
 app.UseSwagger();
 app.UseSwaggerUI(options =>
 {
-    options.RoutePrefix = "";
+    options.RoutePrefix = "swagger";
     options.DocumentTitle = "Notificaciones - Sistema distribuido";
     options.SwaggerEndpoint("/swagger/v1/swagger.json", "Notificaciones internas");
     options.DisplayRequestDuration();
 });
+app.MapGet("/", () => Results.Redirect("/swagger/index.html"));
 app.MapControllers();
 app.Run();
