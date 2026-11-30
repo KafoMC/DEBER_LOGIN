@@ -97,12 +97,8 @@ builder.Services.AddHttpClient<UsuariosClient>(c =>
     c.Timeout = TimeSpan.FromSeconds(cfg.GetValue("Services:Usuarios:TimeoutSeconds", 5));
     c.DefaultRequestHeaders.Add("X-Service-Key", Req("Services:Usuarios:ApiKey"));
 });
-builder.Services.AddHttpClient<NotificacionesClient>(c =>
-{
-    c.BaseAddress = new Uri(Req("Services:Notificaciones:BaseUrl"));
-    c.Timeout = TimeSpan.FromSeconds(cfg.GetValue("Services:Notificaciones:TimeoutSeconds", 5));
-    c.DefaultRequestHeaders.Add("X-Service-Key", Req("Services:Notificaciones:ApiKey"));
-});
+// Correo directo desde Auth.Api por SMTP. No consume Notificaciones.Api ni escribe en NotificacionesDB.
+builder.Services.AddSingleton<SmtpEmailSender>();
 
 var app = builder.Build();
 
