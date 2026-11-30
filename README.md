@@ -77,6 +77,15 @@ Add-Migration Inicial
 Se repite para Auth.Api, Usuarios.Api y Notificaciones.Api. Al arrancar, cada API aplica sus migraciones (`Migrate()`), creando AuthDB, UsuariosDB y NotificacionesDB.
 Alternativa CLI: `dotnet tool install --global dotnet-ef` y, dentro de cada carpeta, `dotnet ef migrations add Inicial`.
 
+### 5. Presentación rápida con Swagger
+1. Abra `https://localhost:7001/swagger/index.html` (página central).
+2. Ejecute `POST /api/auth/register` para crear un cliente y luego `POST /api/auth/login`.
+3. Copie `accessToken`, pulse **Authorize** una sola vez y confirme.
+4. En el selector superior elija **02 - Perfiles** y ejecute `GET /api/perfiles/me`.
+5. La autorización se conserva al cambiar entre APIs y al recargar Swagger. Si el JWT vence, vuelva a iniciar sesión y sustituya el token. No abra el Swagger directo de `7002` para esta demostración.
+
+El token sigue siendo necesario para las rutas protegidas: permite demostrar que el perfil y la administración no están abiertos sin autenticación. Para probar el rechazo de seguridad, cierre la autorización con **Logout** y repita la consulta; debe responder 401.
+
 ### 4. Ejecutar las tres a la vez
 Clic derecho en la solución → *Configurar proyectos de inicio* → **Varios proyectos** → las tres en *Iniciar*. (Orden recomendado: Notificaciones, Usuarios, Auth.)
 Si Auth.Api arrancó antes que Usuarios.Api, reiníciela para que se cree el perfil del administrador inicial (el proceso es idempotente).
