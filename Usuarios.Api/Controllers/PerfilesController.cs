@@ -13,6 +13,8 @@ public class PerfilesController(UsuariosDbContext db) : ControllerBase
 {
     private string? UsuarioActual => User.FindFirst("sub")?.Value;
 
+    [ProducesResponseType(200)]
+    [ProducesResponseType(404)]
     [HttpGet("me")]
     public async Task<IActionResult> Me(CancellationToken ct)
     {
@@ -20,6 +22,9 @@ public class PerfilesController(UsuariosDbContext db) : ControllerBase
         return p is null ? NotFound() : Ok(PerfilResponse.De(p));
     }
 
+    [ProducesResponseType(200)]
+    [ProducesResponseType(400)]
+    [ProducesResponseType(404)]
     [HttpPut("me")]
     public async Task<IActionResult> ActualizarMiPerfil(ActualizarPerfilRequest req, CancellationToken ct)
     {
@@ -36,6 +41,9 @@ public class PerfilesController(UsuariosDbContext db) : ControllerBase
     }
 
     /// <summary>Solo el propietario o un Administrador (lectura).</summary>
+    [ProducesResponseType(200)]
+    [ProducesResponseType(403)]
+    [ProducesResponseType(404)]
     [HttpGet("{usuarioId}")]
     public async Task<IActionResult> PorUsuario(string usuarioId, CancellationToken ct)
     {
@@ -46,6 +54,7 @@ public class PerfilesController(UsuariosDbContext db) : ControllerBase
         return p is null ? NotFound() : Ok(PerfilResponse.De(p));
     }
 
+    [ProducesResponseType(200)]
     [HttpGet]
     [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Listar(CancellationToken ct) =>
