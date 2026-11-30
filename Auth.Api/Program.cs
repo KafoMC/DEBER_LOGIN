@@ -116,7 +116,7 @@ app.UseHttpsRedirection();
 app.UseSwagger();
 app.UseSwaggerUI(options =>
 {
-    options.RoutePrefix = "";
+    options.RoutePrefix = "swagger";
     options.DocumentTitle = "Sistema distribuido de autenticacion";
     options.DisplayRequestDuration();
     options.SwaggerEndpoint("/swagger/v1/swagger.json", "Autenticacion y administracion");
@@ -125,6 +125,7 @@ app.UseSwaggerUI(options =>
 });
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapGet("/", () => Results.Redirect("/swagger/index.html"));
 app.MapControllers();
 app.Run();
 
