@@ -76,12 +76,13 @@ app.UseCors("SwaggerCentral");
 app.UseSwagger();
 app.UseSwaggerUI(options =>
 {
-    options.RoutePrefix = "";
+    options.RoutePrefix = "swagger";
     options.DocumentTitle = "Perfiles - Sistema distribuido";
     options.SwaggerEndpoint("/swagger/v1/swagger.json", "Perfiles");
     options.DisplayRequestDuration();
 });
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapGet("/", () => Results.Redirect("/swagger/index.html"));
 app.MapControllers();
 app.Run();
