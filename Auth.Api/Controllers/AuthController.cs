@@ -23,6 +23,11 @@ public class AuthController(
     private static object Msg(string m) => new { mensaje = m };
 
     // ───────────── 1. REGISTRO ─────────────
+    [ProducesResponseType(201)]
+    [ProducesResponseType(400)]
+    [ProducesResponseType(409)]
+    [ProducesResponseType(500)]
+    [ProducesResponseType(503)]
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegistroRequest req, CancellationToken ct)
     {
