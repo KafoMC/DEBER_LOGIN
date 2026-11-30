@@ -14,6 +14,7 @@ public sealed class SwaggerSecurityOperationFilter : IOperationFilter
 
         if (attributes.OfType<AuthorizeAttribute>().Any())
         {
+            operation.Responses ??= [];
             operation.Responses.TryAdd("401", new OpenApiResponse { Description = "JWT ausente, inválido o vencido." });
             operation.Responses.TryAdd("403", new OpenApiResponse { Description = "El usuario no tiene el rol o permiso requerido." });
             operation.Security =
