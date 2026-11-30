@@ -1,10 +1,34 @@
 using Microsoft.EntityFrameworkCore;
 using Notificaciones.Api.Data;
 using Notificaciones.Api.Services;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddCors(options => options.AddPolicy("SwaggerCentral", policy =>
+    policy.WithOrigins("https://localhost:7001").AllowAnyHeader().AllowAnyMethod()));
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Sistema distribuido de autenticacion - Notificaciones.Api",
+        Version = "v1",
+        Description = "Servicio interno de correo y consulta de bitacora. Requiere X-Service-Key."
+    });
+    options.AddSecurityDefinition("ServiceKey", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.ApiKey,
+        In = ParameterLocation.Header,
+        Name = "X-Service-Key",
+        Description = "Clave de servicio configurada localmente en User Secrets."
+    });
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("ServiceKey", document)] = []
+    });
+});
 builder.Services.AddDbContext<NotificacionesDbContext>(o =>
     o.UseSqlServer(builder.Configuration.GetConnectionString("NotificacionesDb")));
 builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Smtp"));
@@ -18,5 +42,14 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("SwaggerCentral");
+app.UseSwagger();
+app.UseSwaggerUI(options =>
+{
+    options.RoutePrefix = "";
+    options.DocumentTitle = "Notificaciones - Sistema distribuido";
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "Notificaciones internas");
+    options.DisplayRequestDuration();
+});
 app.MapControllers();
 app.Run();
