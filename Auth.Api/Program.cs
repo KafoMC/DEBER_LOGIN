@@ -2,10 +2,12 @@ using System.Text;
 using Auth.Api.Data;
 using Auth.Api.Models;
 using Auth.Api.Services;
+using Auth.Api.Swagger;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 var cfg = builder.Configuration;
@@ -19,6 +21,31 @@ builder.Services.AddSingleton<TokenService>();
 
 // ── EF Core + Identity ──
 builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Sistema distribuido de autenticacion - Auth.Api",
+        Version = "v1",
+        Description = "Registro, inicio de sesion local/Google, recuperacion de contrasena y administracion."
+    });
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Pega el JWT que devuelve el login. Swagger agrega Bearer automaticamente."
+    });
+    options.AddSecurityDefinition("ServiceKey", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.ApiKey,
+        In = ParameterLocation.Header,
+        Name = "X-Service-Key",
+        Description = "Clave de servicio configurada localmente en User Secrets."
+    });
+    options.OperationFilter<SwaggerSecurityOperationFilter>();
+});
 builder.Services.AddDbContext<AuthDbContext>(o => o.UseSqlServer(cfg.GetConnectionString("AuthDb")));
 
 builder.Services
@@ -86,8 +113,16 @@ using (var scope = app.Services.CreateScope())
 await DbSeeder.SeedAsync(app.Services);
 
 app.UseHttpsRedirection();
-app.UseDefaultFiles();
-app.UseStaticFiles();      // index.html y reset.html (interfaz mínima)
+app.UseSwagger();
+app.UseSwaggerUI(options =>
+{
+    options.RoutePrefix = "";
+    options.DocumentTitle = "Sistema distribuido de autenticacion";
+    options.DisplayRequestDuration();
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "Autenticacion y administracion");
+    options.SwaggerEndpoint("https://localhost:7002/swagger/v1/swagger.json", "Perfiles");
+    options.SwaggerEndpoint("https://localhost:7003/swagger/v1/swagger.json", "Notificaciones internas");
+});
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
