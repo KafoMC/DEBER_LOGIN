@@ -56,6 +56,9 @@ public class AuthController(
     }
 
     // ───────────── 2. LOGIN LOCAL ─────────────
+    [ProducesResponseType(200)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(403)]
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest req)
     {
@@ -85,9 +88,16 @@ public class AuthController(
     }
 
     // ───────────── 3. LOGIN CON GOOGLE (OpenID Connect) ─────────────
+    [ProducesResponseType(200)]
     [HttpGet("google/config")]
     public IActionResult GoogleConfig() => Ok(new { clientId = config["Google:ClientId"] });
 
+    [ProducesResponseType(200)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(403)]
+    [ProducesResponseType(409)]
+    [ProducesResponseType(500)]
+    [ProducesResponseType(503)]
     [HttpPost("google")]
     public async Task<IActionResult> Google(GoogleLoginRequest req, CancellationToken ct)
     {
@@ -148,6 +158,7 @@ public class AuthController(
     }
 
     // ───────────── 4. RECUPERACIÓN DE CONTRASEÑA ─────────────
+    [ProducesResponseType(200)]
     [HttpPost("forgot-password")]
     public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest req, CancellationToken ct)
     {
@@ -174,6 +185,8 @@ public class AuthController(
         return generica;
     }
 
+    [ProducesResponseType(200)]
+    [ProducesResponseType(400)]
     [HttpPost("reset-password")]
     public async Task<IActionResult> ResetPassword(ResetPasswordRequest req)
     {
@@ -200,6 +213,8 @@ public class AuthController(
     }
 
     // ───────────── CAMBIO DE CONTRASEÑA (autenticado) ─────────────
+    [ProducesResponseType(200)]
+    [ProducesResponseType(400)]
     [HttpPost("change-password")]
     [Authorize]
     public async Task<IActionResult> ChangePassword(ChangePasswordRequest req)
@@ -215,6 +230,8 @@ public class AuthController(
         return Ok(Msg("Contraseña modificada."));
     }
 
+    [ProducesResponseType(200)]
+    [ProducesResponseType(401)]
     [HttpGet("me")]
     [Authorize]
     public IActionResult Me() => Ok(new
