@@ -14,6 +14,9 @@ namespace Usuarios.Api.Controllers;
 public class InternalPerfilesController(UsuariosDbContext db) : ControllerBase
 {
     /// <summary>Idempotente: 201 si lo crea, 200 si ya existía.</summary>
+    [ProducesResponseType(200)]
+    [ProducesResponseType(201)]
+    [ProducesResponseType(400)]
     [HttpPost]
     public async Task<IActionResult> Crear(CrearPerfilRequest req, CancellationToken ct)
     {
@@ -32,6 +35,7 @@ public class InternalPerfilesController(UsuariosDbContext db) : ControllerBase
     }
 
     /// <summary>Compensación: Auth.Api lo llama si el alta no pudo completarse.</summary>
+    [ProducesResponseType(204)]
     [HttpDelete("{usuarioId}")]
     public async Task<IActionResult> Eliminar(string usuarioId, CancellationToken ct)
     {
@@ -45,6 +49,7 @@ public class InternalPerfilesController(UsuariosDbContext db) : ControllerBase
     }
 
     /// <summary>Solo para la prueba 14: simula latencia superior al Timeout del HttpClient.</summary>
+    [ProducesResponseType(200)]
     [HttpGet("/api/internal/diagnostico/retraso")]
     public async Task<IActionResult> Retraso([FromQuery] int segundos, CancellationToken ct)
     {
