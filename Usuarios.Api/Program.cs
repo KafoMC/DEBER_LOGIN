@@ -73,7 +73,16 @@ using (var scope = app.Services.CreateScope())
 
 app.UseHttpsRedirection();
 app.UseCors("SwaggerCentral");
-app.UseSwagger();
+app.UseSwagger(options =>
+{
+    options.PreSerializeFilters.Add((document, request) =>
+    {
+        document.Servers =
+        [
+            new OpenApiServer { Url = $"{request.Scheme}://{request.Host.Value}" }
+        ];
+    });
+});
 app.UseSwaggerUI(options =>
 {
     options.RoutePrefix = "swagger";
