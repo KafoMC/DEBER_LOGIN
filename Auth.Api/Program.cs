@@ -28,7 +28,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "Sistema distribuido de autenticacion - Auth.Api",
         Version = "v1",
-        Description = "Registro, inicio de sesion local/Google, recuperacion de contrasena y administracion."
+        Description = "Registro, login local/Google, recuperación por correo, perfiles y administración. Contraseña: mínimo 8 caracteres, mayúscula, minúscula, número y símbolo. Tras el login, copia el JWT en Authorize para probar las operaciones protegidas."
     });
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
@@ -113,7 +113,16 @@ using (var scope = app.Services.CreateScope())
 await DbSeeder.SeedAsync(app.Services);
 
 app.UseHttpsRedirection();
-app.UseSwagger();
+app.UseSwagger(options =>
+{
+    options.PreSerializeFilters.Add((document, request) =>
+    {
+        document.Servers =
+        [
+            new OpenApiServer { Url = $"{request.Scheme}://{request.Host.Value}" }
+        ];
+    });
+});
 app.UseSwaggerUI(options =>
 {
     options.RoutePrefix = "swagger";
