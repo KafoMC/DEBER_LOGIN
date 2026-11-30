@@ -16,7 +16,7 @@ public class AuthController(
     UserManager<ApplicationUser> users,
     TokenService tokens,
     UsuariosClient usuarios,
-    NotificacionesClient notificaciones,
+    SmtpEmailSender emailSender,
     IConfiguration config,
     ILogger<AuthController> log) : ControllerBase
 {
@@ -174,13 +174,12 @@ public class AuthController(
         var baseUrl = config["Auth:PublicBaseUrl"]!.TrimEnd('/');
         var enlace = $"{baseUrl}/?uid={Uri.EscapeDataString(user.Id)}&token={tokenUrl}";
 
-        var r = await notificaciones.EnviarCorreoAsync(
-            user.Email!, "Restablecer contraseña", Plantillas.Recuperacion(user.Nombre, enlace),
-            "RecuperacionPassword", user.Id, ct);
+        var enviado = await emailSender.EnviarAsync(
+            user.Email!, "Restablecer contraseña", Plantillas.Recuperacion(user.Nombre, enlace), ct);
 
-        if (!r.Exito)   // NUNCA se registra el enlace/token
-            log.LogWarning("No se pudo enviar el correo de recuperación (usuario {UserId}, fallo {Fallo}). Puede reintentar.",
-                user.Id, r.Fallo);
+        if (!enviado)   // NUNCA se registra el enlace/token ni se guarda el envío en base de datos.
+            log.LogWarning("No se pudo enviar el correo de recuperación (usuario {UserId}). Puede reintentar.",
+                user.Id);
 
         return generica;
     }
@@ -270,11 +269,10 @@ public class AuthController(
         }
 
         // Bienvenida: si falla, el alta sigue siendo válida; solo se registra el fallo.
-        var mail = await notificaciones.EnviarCorreoAsync(
-            user.Email!, "Bienvenido al Sistema Comercial", Plantillas.Bienvenida(user.Nombre),
-            "Bienvenida", user.Id, ct);
-        if (!mail.Exito)
-            log.LogWarning("No se pudo enviar el correo de bienvenida (usuario {UserId}, fallo {Fallo})", user.Id, mail.Fallo);
+        var enviado = await emailSender.EnviarAsync(
+            user.Email!, "Bienvenido al Sistema Comercial", Plantillas.Bienvenida(user.Nombre), ct);
+        if (!enviado)
+            log.LogWarning("No se pudo enviar el correo de bienvenida (usuario {UserId})", user.Id);
 
         return null;
     }
