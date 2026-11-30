@@ -57,6 +57,9 @@ app.UseSwaggerUI(options =>
 {
     options.RoutePrefix = "swagger";
     options.DocumentTitle = "Notificaciones - Sistema distribuido";
+    options.EnableFilter();
+    options.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.None);
+    options.DefaultModelsExpandDepth(0);
     options.SwaggerEndpoint("/swagger/v1/swagger.json", "Notificaciones internas");
     options.DisplayRequestDuration();
 });
