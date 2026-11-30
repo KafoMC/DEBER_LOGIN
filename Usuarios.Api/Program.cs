@@ -2,6 +2,8 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
+using Usuarios.Api.Swagger;
 using Usuarios.Api.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,6 +14,33 @@ if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
     throw new InvalidOperationException("Configure Jwt:Key (mínimo 32 caracteres) en User Secrets. Debe ser la misma que usa Auth.Api.");
 
 builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddCors(options => options.AddPolicy("SwaggerCentral", policy =>
+    policy.WithOrigins("https://localhost:7001").AllowAnyHeader().AllowAnyMethod()));
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Sistema distribuido de autenticacion - Usuarios.Api",
+        Version = "v1",
+        Description = "Consulta y actualizacion de perfiles, con autorizacion por propietario o administrador."
+    });
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Pega el JWT que devuelve Auth.Api."
+    });
+    options.AddSecurityDefinition("ServiceKey", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.ApiKey,
+        In = ParameterLocation.Header,
+        Name = "X-Service-Key",
+        Description = "Clave interna usada por Auth.Api."
+    });
+    options.OperationFilter<SwaggerSecurityOperationFilter>();
+});
 builder.Services.AddDbContext<UsuariosDbContext>(o => o.UseSqlServer(cfg.GetConnectionString("UsuariosDb")));
 
 builder.Services
@@ -43,6 +72,15 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("SwaggerCentral");
+app.UseSwagger();
+app.UseSwaggerUI(options =>
+{
+    options.RoutePrefix = "";
+    options.DocumentTitle = "Perfiles - Sistema distribuido";
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "Perfiles");
+    options.DisplayRequestDuration();
+});
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
