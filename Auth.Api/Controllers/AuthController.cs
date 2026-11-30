@@ -156,7 +156,7 @@ public class AuthController(
         var token = await users.GeneratePasswordResetTokenAsync(user);   // temporal (30 min) y de un solo uso
         var tokenUrl = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
         var baseUrl = config["Auth:PublicBaseUrl"]!.TrimEnd('/');
-        var enlace = $"{baseUrl}/reset.html?uid={Uri.EscapeDataString(user.Id)}&token={tokenUrl}";
+        var enlace = $"{baseUrl}/?uid={Uri.EscapeDataString(user.Id)}&token={tokenUrl}";
 
         var r = await notificaciones.EnviarCorreoAsync(
             user.Email!, "Restablecer contraseña", Plantillas.Recuperacion(user.Nombre, enlace),
