@@ -14,6 +14,8 @@ public sealed class SwaggerSecurityOperationFilter : IOperationFilter
 
         if (attributes.OfType<AuthorizeAttribute>().Any())
         {
+            operation.Responses.TryAdd("401", new OpenApiResponse { Description = "JWT ausente, inválido o vencido." });
+            operation.Responses.TryAdd("403", new OpenApiResponse { Description = "El usuario no tiene el rol o permiso requerido." });
             operation.Security =
             [
                 new OpenApiSecurityRequirement
@@ -24,6 +26,7 @@ public sealed class SwaggerSecurityOperationFilter : IOperationFilter
         }
         else if (attributes.Any(attribute => attribute.GetType().Name == "ServiceKeyAttribute"))
         {
+            operation.Responses.TryAdd("401", new OpenApiResponse { Description = "X-Service-Key ausente o inválida." });
             operation.Security =
             [
                 new OpenApiSecurityRequirement
