@@ -28,14 +28,14 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "Sistema distribuido de autenticacion - Auth.Api",
         Version = "v1",
-        Description = "Guia rapida: 1) Auth / register. 2) Auth / login. 3) Copia accessToken y pulsa Authorize. 4) Selecciona Perfiles. Admin requiere rol Administrador. Notificaciones internas requieren X-Service-Key. La coleccion y evidencias completas del deber se manejan en Postman."
+        Description = "Demostracion rapida: 1) registra un usuario. 2) inicia sesion. 3) pulsa Authorize y pega accessToken. 4) selecciona Perfiles y consulta GET /api/perfiles/me. La autorizacion se conserva al cambiar de API. Admin requiere rol Administrador. Notificaciones internas requieren X-Service-Key."
     });
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Type = SecuritySchemeType.Http,
         Scheme = "bearer",
         BearerFormat = "JWT",
-        Description = "Pega el JWT que devuelve el login. Swagger agrega Bearer automaticamente."
+        Description = "Pega el accessToken del login. Swagger agrega Bearer automaticamente y conserva la autorizacion al cambiar de API."
     });
     options.AddSecurityDefinition("ServiceKey", new OpenApiSecurityScheme
     {
@@ -131,6 +131,7 @@ app.UseSwaggerUI(options =>
     options.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.None);
     options.DefaultModelsExpandDepth(0);
     options.DisplayRequestDuration();
+    options.EnablePersistAuthorization();
     options.SwaggerEndpoint("/swagger/v1/swagger.json", "01 - Auth y Admin");
     options.SwaggerEndpoint("https://localhost:7002/swagger/v1/swagger.json", "02 - Perfiles");
     options.SwaggerEndpoint("https://localhost:7003/swagger/v1/swagger.json", "03 - Notificaciones internas");
