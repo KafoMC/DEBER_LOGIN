@@ -15,6 +15,7 @@ public class AdminController(UserManager<ApplicationUser> users, UsuariosClient 
 {
     private static object Msg(string m) => new { mensaje = m };
 
+    [ProducesResponseType(200)]
     [HttpGet("usuarios")]
     public async Task<IActionResult> Listar()
     {
@@ -32,6 +33,11 @@ public class AdminController(UserManager<ApplicationUser> users, UsuariosClient 
         return Ok(resultado);
     }
 
+    [ProducesResponseType(200)]
+    [ProducesResponseType(400)]
+    [ProducesResponseType(404)]
+    [ProducesResponseType(409)]
+    [ProducesResponseType(500)]
     [HttpPut("usuarios/{id}/rol")]
     public async Task<IActionResult> CambiarRol(string id, CambiarRolRequest req)
     {
@@ -56,6 +62,9 @@ public class AdminController(UserManager<ApplicationUser> users, UsuariosClient 
         return Ok(Msg($"Rol actualizado a {req.Rol}."));
     }
 
+    [ProducesResponseType(200)]
+    [ProducesResponseType(404)]
+    [ProducesResponseType(409)]
     [HttpPut("usuarios/{id}/estado")]
     public async Task<IActionResult> CambiarEstado(string id, CambiarEstadoRequest req)
     {
@@ -72,6 +81,9 @@ public class AdminController(UserManager<ApplicationUser> users, UsuariosClient 
     }
 
     /// <summary>Prueba 14: Usuarios.Api demora más que el Timeout del HttpClient (5 s por defecto).</summary>
+    [ProducesResponseType(200)]
+    [ProducesResponseType(500)]
+    [ProducesResponseType(503)]
     [HttpGet("diagnostico/timeout")]
     public async Task<IActionResult> DiagnosticoTimeout([FromQuery] int segundos = 10, CancellationToken ct = default)
     {
