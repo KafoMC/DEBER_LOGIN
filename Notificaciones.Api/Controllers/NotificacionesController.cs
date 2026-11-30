@@ -16,6 +16,10 @@ public class NotificacionesController(
     ICorreoSender sender,
     ILogger<NotificacionesController> log) : ControllerBase
 {
+    [ProducesResponseType(200)]
+    [ProducesResponseType(400)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(503)]
     [HttpPost("correo")]
     public async Task<IActionResult> Enviar(EnviarCorreoRequest req, CancellationToken ct)
     {
@@ -50,6 +54,8 @@ public class NotificacionesController(
     }
 
     /// <summary>Evidencia del registro de envíos (sin cuerpos ni tokens).</summary>
+    [ProducesResponseType(200)]
+    [ProducesResponseType(401)]
     [HttpGet("envios")]
     public async Task<IActionResult> Listar(CancellationToken ct) =>
         Ok(await db.EnviosCorreo.AsNoTracking().OrderByDescending(e => e.Id).Take(100).ToListAsync(ct));
